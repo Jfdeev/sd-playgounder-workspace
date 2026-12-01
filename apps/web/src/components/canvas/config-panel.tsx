@@ -8,6 +8,7 @@ import { getReferenceArchitecture, type PresetNode, type ReferenceArchitecture }
 import { useCanvasStore, type CanvasEdge } from '@/stores/canvas-store';
 import { COMPONENT_UI, CLIENT_UI, EDGE_KIND_UI } from '@/lib/canvas-ui-catalog';
 import { getAllowedTargets } from '@/lib/connection-rules';
+import { parseReplicasInput } from '@/lib/replicas-input';
 import { SourceLink } from './reference-architectures-menu';
 
 const ALL_EDGE_KINDS = Object.keys(EDGE_KIND_UI) as EdgeKind[];
@@ -27,8 +28,6 @@ export function ConfigPanel() {
   const edge = useCanvasStore((s) => s.edges.find((e) => e.id === s.selectedEdgeId));
   const updateNodeConfig = useCanvasStore((s) => s.updateNodeConfig);
   const loadedPresetId = useCanvasStore((s) => s.loadedPresetId);
-
-  const [replicasInput, setReplicasInput] = useState<string | null>(null);
 
   if (selectedEdgeId && edge) {
     return <EdgeConfigPanel edgeId={selectedEdgeId} edge={edge} />;
@@ -54,19 +53,6 @@ export function ConfigPanel() {
     );
   }
 
-  const currentReplicas = replicasInput ?? String(node.data.replicas);
-  const replicasAsNumber = Number(currentReplicas);
-  const replicasIsValid = Number.isInteger(replicasAsNumber) && replicasAsNumber >= 1;
-
-  function handleReplicasChange(event: ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value;
-    setReplicasInput(value);
-    const parsed = Number(value);
-    if (Number.isInteger(parsed) && parsed >= 1) {
-      updateNodeConfig(selectedNodeId!, { replicas: parsed });
-    }
-  }
-
   function handleCacheHitRateChange(event: ChangeEvent<HTMLInputElement>) {
     const percent = Number(event.target.value);
     if (Number.isFinite(percent)) {
@@ -87,26 +73,13 @@ export function ConfigPanel() {
 
       {preset && presetNode && <PresetNodeExplanation preset={preset} node={presetNode} />}
 
-      <label className="mb-1 block text-xs font-medium text-zinc-400" htmlFor="replicas-input">
-        Réplicas
-        {presetNode?.replicasIllustrative && <span className="ml-1 font-normal text-amber-300/80">(ilustrativas)</span>}
-      </label>
-      <input
-        id="replicas-input"
-        type="number"
-        min={1}
-        step={1}
-        inputMode="numeric"
-        value={currentReplicas}
-        onChange={handleReplicasChange}
-        aria-invalid={!replicasIsValid}
-        className={`w-full rounded-lg border bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-violet-500 ${
-          replicasIsValid ? 'border-zinc-700' : 'border-red-500'
-        }`}
+      {/* `key` recria o campo a cada nó selecionado: o texto digitado num nó não vaza pro próximo. */}
+      <ReplicasField
+        key={selectedNodeId}
+        replicas={node.data.replicas}
+        illustrative={presetNode?.replicasIllustrative === true}
+        onValidChange={(replicas) => updateNodeConfig(selectedNodeId, { replicas })}
       />
-      {!replicasIsValid && (
-        <p className="mt-1 text-xs text-red-400">Informe um número inteiro maior ou igual a 1.</p>
-      )}
 
       {node.data.componentType === 'cache' && (
         <>
@@ -130,6 +103,53 @@ export function ConfigPanel() {
       <ConnectivityHint kind={node.data.componentType} />
       <DeleteNodeButton nodeId={selectedNodeId} />
     </aside>
+  );
+}
+
+/**
+ * FR-014: guarda o texto digitado (que pode estar temporariamente inválido, ex.: campo vazio) e só
+ * repassa à store um inteiro válido ≥ 1.
+ */
+function ReplicasField({
+  replicas,
+  illustrative,
+  onValidChange,
+}: {
+  replicas: number;
+  illustrative: boolean;
+  onValidChange: (replicas: number) => void;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const currentText = text ?? String(replicas);
+  const isValid = parseReplicasInput(currentText) !== null;
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setText(event.target.value);
+    const parsed = parseReplicasInput(event.target.value);
+    if (parsed !== null) onValidChange(parsed);
+  }
+
+  return (
+    <>
+      <label className="mb-1 block text-xs font-medium text-zinc-400" htmlFor="replicas-input">
+        Réplicas
+        {illustrative && <span className="ml-1 font-normal text-amber-300/80">(ilustrativas)</span>}
+      </label>
+      <input
+        id="replicas-input"
+        type="number"
+        min={1}
+        step={1}
+        inputMode="numeric"
+        value={currentText}
+        onChange={handleChange}
+        aria-invalid={!isValid}
+        className={`w-full rounded-lg border bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-violet-500 ${
+          isValid ? 'border-zinc-700' : 'border-red-500'
+        }`}
+      />
+      {!isValid && <p className="mt-1 text-xs text-red-400">Informe um número inteiro maior ou igual a 1.</p>}
+    </>
   );
 }
 
