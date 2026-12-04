@@ -6,11 +6,11 @@
  */
 export const LEGAL_CONTROLLER = {
   name: 'System Design Playground',
-  contactEmail: 'sd-playgrounder@gmail.com',
+  contactEmail: 'sdplaygrounder@gmail.com',
 } as const;
 
 /** Data da versão em vigor das páginas legais — atualizar quando o texto mudar. */
-export const LEGAL_UPDATED_AT = '2026-11-10';
+export const LEGAL_UPDATED_AT = '2026-12-04';
 
 export const MINIMUM_AGE = 18;
 
