@@ -51,7 +51,7 @@ describe('dados legais', () => {
   });
 
   it('os dados configurados estão preenchidos (sem aviso de rascunho), e a idade mínima é 18', () => {
-    expect(LEGAL_CONTROLLER).toEqual({ name: 'System Design Playground', contactEmail: 'sd-playgrounder@gmail.com' });
+    expect(LEGAL_CONTROLLER).toEqual({ name: 'System Design Playground', contactEmail: 'sdplaygrounder@gmail.com' });
     expect(isLegalInfoPending()).toBe(false);
     expect(MINIMUM_AGE).toBe(18);
   });
