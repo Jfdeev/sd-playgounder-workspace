@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
 import Credentials from 'next-auth/providers/credentials';
@@ -20,6 +21,8 @@ import {
 import { verifyPassword } from './lib/password';
 import { getClientIp } from './lib/client-ip';
 import { isSessionCurrent, sessionCheckNeeded } from './lib/session-version';
+import { sendWelcomeEmail } from './lib/email';
+import { originFromHeaders } from './lib/request-origin';
 
 const baseAdapter = DrizzleAdapter(db, {
   usersTable: users,
@@ -131,7 +134,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     //
     // BUGFIX (2026-08-25): um login de RETORNO com uma identidade Google já vinculada caía na
     // mesma decisão de fusão de FR-013/FR-013a — e como `emailVerified` nunca era de fato
-    // carimbado na criação de uma conta via Google (ver abaixo), `decideAccountLinking` via
+    // carimbado na criação de uma conta via Google (ver `events.signIn`), `decideAccountLinking` via
     // `emailVerified: null` e sempre devolvia 'reject', travando pra sempre o segundo login em
     // diante com "conta pendente de confirmação" numa conta que, na verdade, já era a própria
     // conta Google do usuário. Corrigido checando primeiro se este (provider, providerAccountId)
@@ -198,20 +201,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
       }
 
-      // FR-013a: "uma Account criada/entrada via Google OAuth é considerada com email confirmado
-      // automaticamente" — mas o adapter padrão do Auth.js NÃO carimba `emailVerified` sozinho ao
-      // criar o usuário; é responsabilidade do app ler `profile.email_verified` (a checagem que o
-      // próprio Google já fez) e persistir isso (authjs.dev/getting-started/providers/google,
-      // confirmado via Context7). Sem este passo, FR-013a nunca era cumprida de fato — é a causa
-      // raiz do bug acima. Idempotente (`isNull`): nunca sobrescreve uma data de confirmação já
-      // registrada por outro caminho.
-      if (profile?.['email_verified'] && user.id) {
-        await db
-          .update(users)
-          .set({ emailVerified: new Date() })
-          .where(and(eq(users.id, user.id), isNull(users.emailVerified)));
-      }
-
       return true;
     },
     // M2.8: o callback padrão do Auth.js só devolve name/email/image — o progresso no servidor
@@ -233,6 +222,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!isSessionCurrent(token.sv, await loadSessionVersion(token.sub))) return null;
       token.svAt = now;
       return token;
+    },
+  },
+  events: {
+    // FR-013a: conta que entra pelo Google tem o e-mail confirmado (o Google já checou — `email_verified`).
+    // Fica aqui, e não no callback `signIn`: lá o `user.id` de um login OAuth é um id provisório que o
+    // Auth.js sorteia (`crypto.randomUUID()` em @auth/core), nunca o id da conta no banco — o update não
+    // achava conta nenhuma e toda conta Google ficava "não confirmada". O evento roda depois de a conta
+    // existir, com o id real. Idempotente (`isNull`). Conta nova pelo Google ganha as boas-vindas aqui; a
+    // de e-mail/senha, ao confirmar o e-mail (`/api/account/confirm-email`).
+    async signIn({ user, profile, isNewUser }) {
+      if (profile?.['email_verified'] !== true || !user.id) return;
+      await db
+        .update(users)
+        .set({ emailVerified: new Date() })
+        .where(and(eq(users.id, user.id), isNull(users.emailVerified)));
+
+      const origin = originFromHeaders(await headers());
+      if (isNewUser && user.email && origin) await sendWelcomeEmail(user.email, origin);
     },
   },
   pages: {

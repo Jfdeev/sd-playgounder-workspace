@@ -1,8 +1,10 @@
 import { consumeToken, markEmailVerified } from '@/db/account';
+import { sendWelcomeEmail } from '@/lib/email';
 
 /**
  * Link de confirmação de e-mail (M0.5). Só aceita token do fluxo de confirmação — um link de redefinição
- * de senha não confirma nada aqui (specs/conta-lgpd, FR-001). Uso único; o banco guarda só o hash.
+ * de senha não confirma nada aqui (specs/conta-lgpd, FR-001). Uso único; o banco guarda só o hash. Como o
+ * token só vale uma vez, as boas-vindas saem uma vez só.
  */
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -14,6 +16,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   await markEmailVerified(email);
+  await sendWelcomeEmail(email, url.origin);
 
   // Redireciona para /entrar (não /app): o link é aberto a partir de um cliente de email, que
   // pode não ter a sessão do navegador onde a conta foi criada — /app bateria em "sem sessão" e
