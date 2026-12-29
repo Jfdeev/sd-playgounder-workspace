@@ -18,6 +18,7 @@ import type { TemplateId } from '@sdp/knowledge';
 import { ARCHITECTURE_TEMPLATES, type ArchitectureTemplate } from '@/lib/canvas-templates';
 import { blockingLevel, isChallengeUnlocked, LEVEL_LABEL } from '@/lib/challenge-progression';
 import { useProgressionStore } from '@/stores/progression-store';
+import { MOBILE_SHEET } from '@/components/ui/mobile-sheet';
 import { CapacityCalculatorPanel } from './capacity-calculator-panel';
 import { ReferenceArchitecturesMenu } from './reference-architectures-menu';
 import { DesignsMenu } from '../designs/designs-menu';
@@ -73,19 +74,19 @@ export function ChallengeTopBar({
       : { kind: 'sandbox', id: null };
 
   return (
-    <div ref={containerRef} className="flex items-center gap-2 border-b border-zinc-800 bg-zinc-950 px-4 py-2">
-      <div className="relative">
+    <div ref={containerRef} className="flex shrink-0 items-center gap-2 border-b border-zinc-800 bg-zinc-950 px-4 py-2 max-lg:overflow-x-auto max-lg:[scrollbar-width:none]! lg:flex-wrap">
+      <div className="relative shrink-0">
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'challenges' ? null : 'challenges'))}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
         >
           <Sparkles className="size-4 text-violet-400" aria-hidden />
           Desafios
           <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
         </button>
         {openMenu === 'challenges' && (
-          <div className="absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-72 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
+          <div className={`absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-72 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl ${MOBILE_SHEET}`}>
             {/* M4.2: agrupado por nível; o nível inteiro abre junto, então o motivo da trava vai no cabeçalho. */}
             {PROBLEM_LEVELS.map((level) => {
               const problems = ALL_PROBLEMS.filter((problem) => problem.level === level);
@@ -124,18 +125,18 @@ export function ChallengeTopBar({
       </div>
 
       {/* M3: incidentes — livres, sem trava de ordem; cada um com seu próprio canvas. */}
-      <div className="relative">
+      <div className="relative shrink-0">
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'incidents' ? null : 'incidents'))}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
         >
           <Siren className="size-4 text-violet-400" aria-hidden />
           Incidentes
           <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
         </button>
         {openMenu === 'incidents' && (
-          <div className="absolute left-0 top-full z-20 mt-1 w-72 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
+          <div className={`absolute left-0 top-full z-20 mt-1 w-72 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl ${MOBILE_SHEET}`}>
             {INCIDENTS.map((incident) => {
               const resolved = progress?.incidentsResolved.some((r) => r.incidentId === incident.id) ?? false;
               return (
@@ -161,18 +162,18 @@ export function ChallengeTopBar({
         )}
       </div>
 
-      <div className="relative">
+      <div className="relative shrink-0">
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'templates' ? null : 'templates'))}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
         >
           <Blocks className="size-4 text-violet-400" aria-hidden />
           Templates
           <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
         </button>
         {openMenu === 'templates' && (
-          <div className="absolute left-0 top-full z-20 mt-1 w-80 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
+          <div className={`absolute left-0 top-full z-20 mt-1 w-80 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl ${MOBILE_SHEET}`}>
             {ARCHITECTURE_TEMPLATES.map((template) => (
               <div key={template.id}>
                 <div className="flex items-center gap-1 rounded-md transition hover:bg-zinc-800">
@@ -215,18 +216,18 @@ export function ChallengeTopBar({
         }}
       />
 
-      <div className="relative">
+      <div className="relative shrink-0">
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'calculator' ? null : 'calculator'))}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
         >
           <Calculator className="size-4 text-violet-400" aria-hidden />
           Calculadora
           <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
         </button>
         {openMenu === 'calculator' && (
-          <div className="absolute left-0 top-full z-20 mt-1 rounded-lg border border-zinc-800 bg-zinc-900 shadow-xl">
+          <div className={`absolute left-0 top-full z-20 mt-1 rounded-lg border border-zinc-800 bg-zinc-900 shadow-xl ${MOBILE_SHEET}`}>
             <CapacityCalculatorPanel />
           </div>
         )}
@@ -246,7 +247,7 @@ export function ChallengeTopBar({
       {/* M2.7: biblioteca de princípios — página própria (o autosave por design já preserva o canvas ao navegar). */}
       <Link
         href="/app/biblioteca"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
       >
         <BookOpen className="size-4 text-violet-400" aria-hidden />
         Biblioteca
@@ -255,7 +256,7 @@ export function ChallengeTopBar({
       {/* M2.8: progresso verificado pelo servidor (XP, nível, ofensiva, conquistas) e o ranking. */}
       <Link
         href="/app/progresso"
-        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
       >
         <Trophy className="size-4 text-violet-400" aria-hidden />
         Progresso

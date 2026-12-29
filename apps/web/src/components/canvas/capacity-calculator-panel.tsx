@@ -26,7 +26,7 @@ export function CapacityCalculatorPanel() {
   const peak = peakRps(average, peakMultiplier);
 
   return (
-    <div className="w-72 space-y-3 p-3">
+    <div className="w-72 space-y-3 p-3 max-lg:w-auto">
       <div>
         <label htmlFor="capacity-dau" className="mb-1 block text-xs text-zinc-500">
           Usuários ativos por dia (DAU)

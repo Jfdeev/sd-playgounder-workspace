@@ -2,10 +2,11 @@
 
 import { useState, type ChangeEvent } from 'react';
 import { useReactFlow } from '@xyflow/react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import type { EdgeKind } from '@sdp/engine';
 import { getReferenceArchitecture, type PresetNode, type ReferenceArchitecture } from '@sdp/knowledge';
 import { useCanvasStore, type CanvasEdge } from '@/stores/canvas-store';
+import { MOBILE_SHEET } from '@/components/ui/mobile-sheet';
 import { COMPONENT_UI, CLIENT_UI, EDGE_KIND_UI } from '@/lib/canvas-ui-catalog';
 import { getAllowedTargets } from '@/lib/connection-rules';
 import { parseReplicasInput } from '@/lib/replicas-input';
@@ -35,7 +36,7 @@ export function ConfigPanel() {
 
   if (!selectedNodeId || !node) {
     return (
-      <aside className="w-64 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-500">
+      <aside className="w-64 max-lg:hidden shrink-0 border-l border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-500">
         Selecione um nó ou uma aresta no canvas para configurá-lo(a).
       </aside>
     );
@@ -44,7 +45,8 @@ export function ConfigPanel() {
   if (node.data.kind === 'client') {
     const clientUi = CLIENT_UI[node.data.variant];
     return (
-      <aside className="w-64 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4">
+      <aside className={`w-64 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4 ${MOBILE_SHEET}`}>
+      <CloseSheetButton />
         <h2 className="mb-1 text-sm font-semibold text-zinc-200">{clientUi.label}</h2>
         <p className="mb-3 text-xs text-zinc-500">{clientUi.description}</p>
         <ConnectivityHint kind="client" />
@@ -67,7 +69,8 @@ export function ConfigPanel() {
   const presetNode = preset?.nodes.find((n) => n.id === selectedNodeId);
 
   return (
-    <aside className="w-64 shrink-0 overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-4">
+    <aside className={`w-64 shrink-0 overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-4 ${MOBILE_SHEET}`}>
+      <CloseSheetButton />
       <h2 className="mb-1 text-sm font-semibold text-zinc-200">{componentUi.label}</h2>
       <p className="mb-3 text-xs text-zinc-500">{componentUi.description}</p>
 
@@ -188,6 +191,21 @@ function PresetNodeExplanation({ preset, node }: { preset: ReferenceArchitecture
   );
 }
 
+/** Só na folha do celular: desmarca o nó ou a aresta, o que fecha o painel. */
+function CloseSheetButton() {
+  const selectNode = useCanvasStore((s) => s.selectNode);
+  return (
+    <button
+      type="button"
+      onClick={() => selectNode(null)}
+      aria-label="Fechar configuração"
+      className="float-right -mt-2 -mr-2 rounded-md p-2 text-zinc-400 hover:bg-zinc-800 lg:hidden"
+    >
+      <X className="size-4" aria-hidden />
+    </button>
+  );
+}
+
 /**
  * Mostra pra que tipos de componente o nó selecionado pode se conectar (connection-rules.ts) —
  * ajuda a entender por que uma tentativa de ligação foi recusada no canvas (`isValidConnection`),
@@ -256,7 +274,8 @@ function EdgeConfigPanel({ edgeId, edge }: { edgeId: string; edge: CanvasEdge })
   }
 
   return (
-    <aside className="w-64 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4">
+    <aside className={`w-64 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4 ${MOBILE_SHEET}`}>
+      <CloseSheetButton />
       <h2 className="mb-3 text-sm font-semibold text-zinc-200">Aresta</h2>
 
       <label className="mb-1 block text-xs font-medium text-zinc-400">Tipo</label>

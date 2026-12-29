@@ -26,6 +26,7 @@ export function describeSubmissionOutcome(status: number, body: SubmissionRespon
     if (body.solved) return { tone: 'info', text: `Você já tinha resolvido este desafio — sem XP novo.${conquests}` };
     return conquests ? { tone: 'success', text: conquests.trim() } : null;
   }
+  if (status === 400) return { tone: 'warning', text: 'O progresso não foi registrado: o servidor recusou este design. Confira se há um Cliente ligado a um componente.' };
   if (status === 401) return { tone: 'warning', text: 'Sua sessão expirou — entre de novo pra registrar o progresso (o design continua salvo neste navegador).' };
   if (status === 429) return { tone: 'warning', text: 'Muitas submissões seguidas — o progresso desta não foi registrado. Tente de novo em um minuto.' };
   return { tone: 'warning', text: 'Não deu pra registrar o progresso agora — o resultado acima continua valendo.' };

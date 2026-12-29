@@ -1,5 +1,7 @@
+import { auth } from '@/auth';
 import { consumeToken, markEmailVerified } from '@/db/account';
 import { sendWelcomeEmail } from '@/lib/email';
+import { confirmationDestination } from '@/lib/confirmation-destination';
 
 /**
  * Link de confirmação de e-mail (M0.5). Só aceita token do fluxo de confirmação — um link de redefinição
@@ -18,8 +20,6 @@ export async function GET(request: Request): Promise<Response> {
   await markEmailVerified(email);
   await sendWelcomeEmail(email, url.origin);
 
-  // Redireciona para /entrar (não /app): o link é aberto a partir de um cliente de email, que
-  // pode não ter a sessão do navegador onde a conta foi criada — /app bateria em "sem sessão" e
-  // jogaria a pessoa pro login sem nenhum sinal de que a confirmação funcionou.
-  return Response.redirect(`${url.origin}/entrar?confirmado=1`, 302);
+  const session = await auth();
+  return Response.redirect(`${url.origin}${confirmationDestination(email, session?.user?.email)}`, 302);
 }

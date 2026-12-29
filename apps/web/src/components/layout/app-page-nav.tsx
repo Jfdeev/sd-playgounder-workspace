@@ -15,7 +15,7 @@ const LINKS = [
 export function AppPageNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navegação do app" className="flex shrink-0 items-center gap-2 border-b border-zinc-800 bg-zinc-950 px-4 py-2">
+    <nav aria-label="Navegação do app" className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-zinc-800 bg-zinc-950 px-4 py-2 [scrollbar-width:none]!">
       {LINKS.map(({ href, label, icon: Icon }) => {
         const active = pathname === href;
         return (
@@ -23,7 +23,7 @@ export function AppPageNav() {
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition ${
               active ? 'border-violet-500 bg-violet-600/15 text-violet-200' : 'border-zinc-800 text-zinc-200 hover:border-violet-500'
             }`}
           >
