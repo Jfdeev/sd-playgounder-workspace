@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { deleteAccount, findUserById } from '@/db/account';
 import { isSameOriginRequest } from '@/lib/csrf';
+import { sendAccountDeletedNotice } from '@/lib/email';
 import { normalizeEmail } from '@/lib/email-address';
 
 /**
  * Exclui a conta na hora (LGPD, specs/conta-lgpd US3, FR-003). Exige sessão, mesma origem e o e-mail da
- * conta digitado de novo — confirmação que um clique acidental ou uma página maliciosa não forjam.
+ * conta digitado de novo — confirmação que um clique acidental ou uma página maliciosa não forjam. Depois de
+ * apagar, manda o comprovante da exclusão para o e-mail que a conta tinha.
  */
 export async function DELETE(request: Request): Promise<Response> {
   const userId = (await auth())?.user?.id;
@@ -25,5 +27,6 @@ export async function DELETE(request: Request): Promise<Response> {
   }
 
   await deleteAccount(userId, user.email);
+  await sendAccountDeletedNotice(user.email);
   return new NextResponse(null, { status: 204 });
 }

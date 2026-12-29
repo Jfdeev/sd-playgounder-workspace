@@ -1,4 +1,13 @@
 import nodemailer from 'nodemailer';
+import {
+  accountDeletedEmail,
+  confirmationEmail,
+  existingAccountNoticeEmail,
+  passwordChangedEmail,
+  passwordResetEmail,
+  welcomeEmail,
+  type EmailMessage,
+} from './email-templates';
 
 /**
  * Envio de e-mail por SMTP (decisão do autor, 2026-11-15: sai o Resend, que só entregava com domínio próprio
@@ -26,15 +35,11 @@ export function smtpConfig(env: EmailEnv): SmtpConfig | null {
   };
 }
 
-function buildConfirmationUrl(baseUrl: string, token: string): string {
-  return `${baseUrl}/api/account/confirm-email?token=${encodeURIComponent(token)}`;
-}
-
 /**
  * Degradação graciosa (research.md §4): se o envio falhar (SMTP não configurado, senha inválida, serviço fora
  * do ar), a falha é logada e a Promise resolve normalmente — um e-mail que não sai nunca bloqueia o cadastro.
  */
-async function sendEmail(to: string, subject: string, html: string, what: string): Promise<void> {
+async function sendEmail(to: string, message: EmailMessage, what: string): Promise<void> {
   const config = smtpConfig(process.env);
   if (!config) {
     console.error(`[email] SMTP_USER/SMTP_PASSWORD não configurados — ${what} para ${to} não foi enviado.`);
@@ -47,7 +52,7 @@ async function sendEmail(to: string, subject: string, html: string, what: string
       secure: config.port === 465,
       auth: { user: config.user, pass: config.password },
     });
-    await transport.sendMail({ from: config.from, to, subject, html });
+    await transport.sendMail({ from: config.from, to, subject: message.subject, html: message.html, text: message.text });
   } catch (error) {
     console.error(`[email] falha ao enviar ${what} para ${to}:`, error);
   }
@@ -55,13 +60,8 @@ async function sendEmail(to: string, subject: string, html: string, what: string
 
 /** Envia o email de confirmação de conta (FR-013a). `token` vai em claro no link; o banco guarda só o hash. */
 export async function sendConfirmationEmail(to: string, token: string, baseUrl: string): Promise<void> {
-  const confirmationUrl = buildConfirmationUrl(baseUrl, token);
-  await sendEmail(
-    to,
-    'Confirme seu email — System Design Playground',
-    `<p>Clique para confirmar seu email: <a href="${confirmationUrl}">${confirmationUrl}</a></p>`,
-    'email de confirmação',
-  );
+  const confirmationUrl = `${baseUrl}/api/account/confirm-email?token=${encodeURIComponent(token)}`;
+  await sendEmail(to, confirmationEmail(confirmationUrl), 'email de confirmação');
 }
 
 /**
@@ -69,22 +69,26 @@ export async function sendConfirmationEmail(to: string, token: string, baseUrl: 
  * tem conta); quem já tem conta recebe este aviso, para saber da tentativa e entrar pelo login.
  */
 export async function sendExistingAccountNotice(to: string, baseUrl: string): Promise<void> {
-  const loginUrl = `${baseUrl}/entrar`;
-  await sendEmail(
-    to,
-    'Tentativa de cadastro com seu email — System Design Playground',
-    `<p>Alguém tentou criar uma conta com este email, que já tem conta. Se foi você, entre por <a href="${loginUrl}">${loginUrl}</a>. Se não foi, ignore este aviso — nada mudou na sua conta.</p>`,
-    'aviso de conta existente',
-  );
+  await sendEmail(to, existingAccountNoticeEmail(`${baseUrl}/entrar`), 'aviso de conta existente');
 }
 
 /** Link de redefinição de senha (specs/conta-lgpd, US1) — vale 1 hora e serve uma vez. */
 export async function sendPasswordResetEmail(to: string, token: string, baseUrl: string): Promise<void> {
   const resetUrl = `${baseUrl}/redefinir-senha?token=${encodeURIComponent(token)}`;
-  await sendEmail(
-    to,
-    'Redefinir sua senha — System Design Playground',
-    `<p>Para criar uma senha nova, abra <a href="${resetUrl}">${resetUrl}</a>. O link vale 1 hora e funciona uma vez. Se não foi você que pediu, ignore este e-mail — sua senha continua a mesma.</p>`,
-    'link de redefinição de senha',
-  );
+  await sendEmail(to, passwordResetEmail(resetUrl), 'link de redefinição de senha');
+}
+
+/** Aviso de segurança depois que a senha foi redefinida, com o caminho para recuperar a conta se não foi a pessoa. */
+export async function sendPasswordChangedNotice(to: string, baseUrl: string): Promise<void> {
+  await sendEmail(to, passwordChangedEmail(`${baseUrl}/esqueci-senha`), 'aviso de senha alterada');
+}
+
+/** Comprovante da exclusão da conta (LGPD) — enviado depois que os dados já foram apagados. */
+export async function sendAccountDeletedNotice(to: string): Promise<void> {
+  await sendEmail(to, accountDeletedEmail(), 'comprovante de exclusão de conta');
+}
+
+/** Boas-vindas: quando o e-mail é confirmado ou na criação de uma conta pelo Google. */
+export async function sendWelcomeEmail(to: string, baseUrl: string): Promise<void> {
+  await sendEmail(to, welcomeEmail(`${baseUrl}/app`), 'e-mail de boas-vindas');
 }

@@ -108,6 +108,40 @@ describe('envio', () => {
     expect(sendMailMock.mock.calls[0]?.[0].html).toContain('http://localhost:3000/entrar');
   });
 
+  it('manda versão em texto puro junto com o HTML', async () => {
+    configureSmtp();
+    const { sendConfirmationEmail } = await import('../src/lib/email');
+    await sendConfirmationEmail('user@example.com', 'token-123', 'http://localhost:3000');
+    const mail = sendMailMock.mock.calls[0]?.[0];
+    expect(mail.subject).toBe('Confirme seu e-mail — System Design Playground');
+    expect(mail.text).toContain('http://localhost:3000/api/account/confirm-email?token=token-123');
+  });
+
+  it('senha alterada leva o caminho para recuperar a conta', async () => {
+    configureSmtp();
+    const { sendPasswordChangedNotice } = await import('../src/lib/email');
+    await sendPasswordChangedNotice('ana@example.com', 'http://localhost:3000');
+    const mail = sendMailMock.mock.calls[0]?.[0];
+    expect(mail.to).toBe('ana@example.com');
+    expect(mail.html).toContain('http://localhost:3000/esqueci-senha');
+  });
+
+  it('comprovante de exclusão vai para o e-mail da conta', async () => {
+    configureSmtp();
+    const { sendAccountDeletedNotice } = await import('../src/lib/email');
+    await sendAccountDeletedNotice('ana@example.com');
+    const mail = sendMailMock.mock.calls[0]?.[0];
+    expect(mail.to).toBe('ana@example.com');
+    expect(mail.subject).toContain('Sua conta foi excluída');
+  });
+
+  it('boas-vindas leva o link do app', async () => {
+    configureSmtp();
+    const { sendWelcomeEmail } = await import('../src/lib/email');
+    await sendWelcomeEmail('ana@example.com', 'http://localhost:3000');
+    expect(sendMailMock.mock.calls[0]?.[0].html).toContain('http://localhost:3000/app');
+  });
+
   it('redefinição de senha leva o link com o token', async () => {
     configureSmtp();
     const { sendPasswordResetEmail } = await import('../src/lib/email');
