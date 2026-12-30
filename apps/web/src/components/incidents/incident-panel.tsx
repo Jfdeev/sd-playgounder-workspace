@@ -196,7 +196,7 @@ export function IncidentPanel({ incident, onLeave }: { incident: IncidentPublic;
   }
 
   return (
-    <div className="absolute bottom-4 left-4 z-10 flex max-h-[calc(100%-2rem)] w-[26rem] flex-col overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/95 p-4 text-sm shadow-2xl">
+    <div className="absolute bottom-4 left-4 z-10 flex max-h-[calc(100%-2rem)] w-[26rem] flex-col max-lg:inset-x-2 max-lg:bottom-2 max-lg:max-h-[calc(100%-1rem)] max-lg:w-auto overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/95 p-4 text-sm shadow-2xl">
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-red-400">

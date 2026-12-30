@@ -12,6 +12,7 @@
 
 import { useState } from 'react';
 import { Building2, ChevronDown, ExternalLink } from 'lucide-react';
+import { MOBILE_SHEET } from '@/components/ui/mobile-sheet';
 import { REFERENCE_ARCHITECTURES, type ReferenceArchitecture } from '@sdp/knowledge';
 
 export function ReferenceArchitecturesMenu({
@@ -29,12 +30,12 @@ export function ReferenceArchitecturesMenu({
   const detail = REFERENCE_ARCHITECTURES.find((preset) => preset.id === detailId) ?? null;
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <button
         type="button"
         onClick={onToggle}
         aria-disabled={disabled}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm transition ${
+        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm transition ${
           disabled ? 'cursor-not-allowed text-zinc-600' : 'text-zinc-200 hover:border-violet-500'
         }`}
       >
@@ -43,12 +44,12 @@ export function ReferenceArchitecturesMenu({
         <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
       </button>
       {open && disabled && (
-        <div className="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-400 shadow-xl">
+        <div className={`absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-xs text-zinc-400 shadow-xl ${MOBILE_SHEET}`}>
           As arquiteturas de referência ficam no canvas livre. Saia do desafio para explorar.
         </div>
       )}
       {open && !disabled && (
-        <div className="absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-96 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl">
+        <div className={`absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-96 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl ${MOBILE_SHEET}`}>
           {detail ? (
             <PresetDetail preset={detail} onBack={() => setDetailId(null)} onLoad={() => onSelect(detail.id)} />
           ) : (

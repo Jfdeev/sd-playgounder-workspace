@@ -10,7 +10,7 @@ import {
   type IsValidConnection,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Activity, Loader2, Play, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { Activity, Loader2, Play, Plus, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { simulate, type ComponentType, type Workload } from '@sdp/engine';
 import type { IncidentPublic, Problem } from '@sdp/problems';
 import { canvasDesignOf, toManualWorkload, toWorkload } from '@/lib/canvas-to-design';
@@ -91,6 +91,7 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
   // Botão "Simular" — pedido direto do autor: rodar a arquitetura com uma quantidade de
   // requisições ajustável, pra ver qual componente satura, sem depender de um desafio. Puramente
   // exploratório (confirmado com o autor): nunca registra progresso — só "Submeter" conta oficialmente pra rubrica/progressão, sempre na escala fixa do problema.
+  const [paletteOpen, setPaletteOpen] = useState(false); // folha de componentes, só abaixo de `lg`
   const [simulatePanelOpen, setSimulatePanelOpen] = useState(false);
   const [simulateRps, setSimulateRps] = useState(1000);
 
@@ -274,7 +275,7 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
 
   return (
     <div className="flex min-h-0 flex-1">
-      <Palette />
+      <Palette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="relative flex min-h-0 flex-1" onDragOver={onDragOver} onDrop={onDrop}>
           <ReactFlow
@@ -284,24 +285,47 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             isValidConnection={isValidConnection}
-            onNodeClick={(_, node) => selectNode(node.id)}
+            onNodeClick={(event, node) => {
+              // Tocar na bolinha começa/termina uma conexão — não abre a configuração do nó por cima dela.
+              if (event.target instanceof Element && event.target.closest('.react-flow__handle')) return;
+              selectNode(node.id);
+            }}
             onEdgeClick={(_, edge) => selectEdge(edge.id)}
             onPaneClick={() => selectNode(null)}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             defaultEdgeOptions={{ type: 'typed' }}
             fitView
+            fitViewOptions={{ maxZoom: 1 }}
+            minZoom={0.2}
+            connectionRadius={36}
           >
             <Background />
-            <MiniMap pannable zoomable className="!bg-zinc-900" />
+            <MiniMap pannable zoomable className="!bg-zinc-900 max-lg:!hidden" />
           </ReactFlow>
+          <button
+            type="button"
+            onClick={() => {
+              selectNode(null);
+              setPaletteOpen(true);
+            }}
+            className="absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-sm font-medium text-white shadow-lg lg:hidden"
+          >
+            <Plus className="size-4" aria-hidden />
+            Componentes
+          </button>
+          {nodes.length > 1 && edges.length === 0 && (
+            <p className="pointer-events-none absolute right-2 top-2 z-10 max-w-44 rounded-lg bg-zinc-900/90 px-2 py-1 text-right text-xs text-zinc-400 lg:hidden">
+              Para ligar, toque na bolinha de um e depois na do outro.
+            </p>
+          )}
           {/* Pedido direto do autor: o card ficava "na frente" do rodapé (toolbar de
               Simular/Submeter + ResultPanel) porque antes era posicionado `absolute` relativo ao
               container do Canvas INTEIRO (que empilha o mapa E o rodapé) — `bottom-4` acabava
               caindo na mesma altura do rodapé, sobrepondo os dois. Agora o container relativo é só
               a área do mapa (este div, que envolve só o `<ReactFlow>`), então o card flutua dentro
               da área do mapa como o MiniMap, nunca mais baixo que isso. */}
-          {problem && <ChallengeCard problem={problem} onLeave={onLeaveChallenge} />}
+          {problem && <ChallengeCard problem={problem} onLeave={onLeaveChallenge} paletteOpen={paletteOpen} />}
           {incident && <IncidentPanel incident={incident} onLeave={onLeaveIncident} />}
         </div>
         {simulatePanelOpen && (
@@ -327,16 +351,16 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
             <span className="shrink-0 text-xs text-zinc-500">rps</span>
           </div>
         )}
-        <div className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950 px-4 py-2">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-zinc-800 bg-zinc-950 px-2 py-2 lg:px-4">
           <div className="flex items-center gap-3">
-            <p className="text-xs text-zinc-500">{nodes.length} nó(s) · {edges.length} conexão(ões)</p>
+            <p className="text-xs text-zinc-500 max-lg:hidden">{nodes.length} nó(s) · {edges.length} conexão(ões)</p>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => storeApi.temporal.getState().undo()}
                 aria-label="Desfazer"
                 title="Desfazer (Ctrl/Cmd+Z)"
-                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+                className="rounded-lg border border-zinc-800 p-1.5 max-lg:p-2 text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
               >
                 <Undo2 className="size-4" aria-hidden />
               </button>
@@ -345,7 +369,7 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
                 onClick={() => storeApi.temporal.getState().redo()}
                 aria-label="Refazer"
                 title="Refazer (Ctrl/Cmd+Shift+Z)"
-                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+                className="rounded-lg border border-zinc-800 p-1.5 max-lg:p-2 text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
               >
                 <Redo2 className="size-4" aria-hidden />
               </button>
@@ -354,7 +378,7 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
                 onClick={handleClearCanvas}
                 aria-label="Apagar todo o canvas"
                 title="Apagar todo o canvas"
-                className="rounded-lg border border-zinc-800 p-1.5 text-zinc-400 transition hover:border-red-500 hover:text-red-400"
+                className="rounded-lg border border-zinc-800 p-1.5 max-lg:p-2 text-zinc-400 transition hover:border-red-500 hover:text-red-400"
               >
                 <Trash2 className="size-4" aria-hidden />
               </button>
@@ -398,9 +422,12 @@ function CanvasInner({ problem, onLeaveChallenge, incident = null, onLeaveIncide
             {submissionFeedback.text}
           </p>
         )}
-        <ResultPanel result={lastResult} actionError={actionError} />
-        <ScorePanel result={lastResult} />
-        <NarratorPanel problemId={problem?.id ?? null} />
+        {/* No celular os três painéis dividem uma área rolável, para nunca engolir o canvas. */}
+        <div className="shrink-0 max-lg:max-h-[45dvh] max-lg:overflow-y-auto">
+          <ResultPanel result={lastResult} actionError={actionError} />
+          <ScorePanel result={lastResult} />
+          <NarratorPanel problemId={problem?.id ?? null} />
+        </div>
       </div>
       <ConfigPanel />
     </div>

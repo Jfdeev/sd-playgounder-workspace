@@ -9,7 +9,11 @@ import { isConnectableKind, isValidCanvasConnection } from '../connection-rules'
  * recusaria não pode resolver um desafio só porque foi montada à mão.
  */
 
-export const DESIGN_LIMITS = { maxNodes: 60, maxEdges: 150, maxReplicas: 1000, maxIdLength: 64 } as const;
+/**
+ * `maxIdLength` precisa caber o id que o React Flow gera pra uma ligação desenhada à mão:
+ * `xy-edge__<uuid>-<uuid>`, 82 caracteres. Com 64, toda solução ligada à mão era recusada.
+ */
+export const DESIGN_LIMITS = { maxNodes: 60, maxEdges: 150, maxReplicas: 1000, maxIdLength: 128 } as const;
 
 const EDGE_KINDS: Record<EdgeKind, true> = { read: true, write: true, async: true, replication: true };
 

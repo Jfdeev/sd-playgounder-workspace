@@ -17,7 +17,8 @@ reenviar confirmação de e-mail, e LGPD (excluir conta, privacidade e termos).
   (`sessionVersion`) e confirma o e-mail. Resposta neutra (não revela se o e-mail existe), limite por IP.
   Conta só-Google também pode criar senha por esse caminho.
 - Q: Reenviar confirmação? → A: **Faixa dentro do app** para contas não confirmadas, com "Reenviar"
-  limitado (3 por hora). Não bloqueia o uso.
+  limitado (3 por hora). Não bloqueia o uso. **Substituído em 2026-12-29**: a confirmação passou a ser
+  obrigatória, numa tela no lugar do app ([confirmacao-celular](../confirmacao-celular/spec.md), US1).
 - Q: Excluir conta? → A: **Na hora**, em Progresso, com modal pedindo para digitar o próprio e-mail;
   apaga tudo (designs, versões, XP, conquistas, perfil/ranking), sem desfazer.
 - Q: Exportar dados? → A: **Sim, JSON** com conta (sem senha), perfil, eventos, dias de atividade,

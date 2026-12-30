@@ -6,6 +6,7 @@ import { getIncident, getProblem } from '@sdp/problems';
 import { confirmDialog, promptDialog } from '@/lib/dialogs';
 import { toSavedCanvas } from '@/lib/designs/saved-canvas';
 import type { DesignContextKind } from '@/lib/designs/shared-view';
+import { MOBILE_SHEET } from '@/components/ui/mobile-sheet';
 import { useCanvasStore } from '@/stores/canvas-store';
 
 /**
@@ -163,18 +164,18 @@ export function DesignsMenu({
   const button = 'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-800 disabled:text-zinc-600';
 
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <button
         type="button"
         onClick={onToggle}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition hover:border-violet-500"
       >
         <FolderOpen className="size-4 text-violet-400" aria-hidden />
         Meus designs
         <ChevronDown className="size-3.5 text-zinc-500" aria-hidden />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-96 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm shadow-xl">
+        <div className={`absolute left-0 top-full z-20 mt-1 max-h-[70vh] w-96 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-sm shadow-xl ${MOBILE_SHEET}`}>
           <p className="text-xs text-zinc-500">Aberto agora</p>
           <p className="mb-2 font-medium text-zinc-100">{openDesign?.name ?? 'Design não salvo'}</p>
           <div className="mb-2 flex flex-wrap gap-1">

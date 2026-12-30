@@ -82,7 +82,7 @@ export function ResultPanel({ result, actionError }: { result: SimulationResult 
           Arquitetura de referência: {ILLUSTRATIVE_NOTICE}.
         </p>
       )}
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
           <div className="flex items-center gap-1.5 text-xs text-zinc-500">
             <TrendingUp className="size-3.5" aria-hidden /> Throughput

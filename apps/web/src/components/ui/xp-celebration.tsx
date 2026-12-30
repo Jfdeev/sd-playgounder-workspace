@@ -11,7 +11,7 @@ import { ACHIEVEMENTS } from '@/lib/gamification/achievements';
 function XpCelebration({ xp, achievementIds, label }: { xp: number; achievementIds: readonly string[]; label: string }) {
   const names = achievementIds.map((id) => ACHIEVEMENTS.find((a) => a.id === id)?.name ?? id);
   return (
-    <div className="w-80 rounded-xl border border-violet-500/50 bg-zinc-900 p-4 shadow-2xl shadow-violet-900/40">
+    <div className="w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-violet-500/50 bg-zinc-900 p-4 shadow-2xl shadow-violet-900/40">
       <div className="flex items-center gap-3 animate-[xp-rise_700ms_cubic-bezier(.2,.9,.3,1.3)_both]">
         <span className="grid size-11 place-items-center rounded-full bg-violet-600/20 text-violet-300">
           <Sparkles className="size-5" aria-hidden />

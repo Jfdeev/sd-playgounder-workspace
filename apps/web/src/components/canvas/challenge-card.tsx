@@ -24,7 +24,7 @@
  * que a latência exibida refletisse mais esse design).
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, ChevronDown, ChevronUp, Circle, LogOut, X } from 'lucide-react';
 import { getLibraryEntry } from '@sdp/knowledge';
@@ -33,8 +33,12 @@ import { criterionStatus } from '@/lib/rubric-status';
 import { useCanvasStore } from '@/stores/canvas-store';
 import { ReferenceSolutionPanel } from './reference-solution-panel';
 
-export function ChallengeCard({ problem, onLeave }: { problem: Problem; onLeave: () => void }) {
+export function ChallengeCard({ problem, onLeave, paletteOpen }: { problem: Problem; onLeave: () => void; paletteOpen: boolean }) {
   const [collapsed, setCollapsed] = useState(false);
+  // No celular o card cobre metade do canvas: recolhe ao abrir os componentes, pro nó novo ficar à vista.
+  useEffect(() => {
+    if (paletteOpen) setCollapsed(true);
+  }, [paletteOpen]);
   const [hintsOpen, setHintsOpen] = useState(false);
   const [openHintId, setOpenHintId] = useState<string | null>(null);
   const [referenceSolutionOpen, setReferenceSolutionOpen] = useState(false);
@@ -58,7 +62,7 @@ export function ChallengeCard({ problem, onLeave }: { problem: Problem; onLeave:
   }
 
   return (
-    <div className="absolute bottom-4 left-4 z-10 w-80 rounded-lg border border-zinc-800 bg-zinc-950/95 shadow-xl backdrop-blur">
+    <div className="absolute bottom-4 left-4 z-10 w-80 max-lg:inset-x-2 max-lg:bottom-2 max-lg:w-auto rounded-lg border border-zinc-800 bg-zinc-950/95 shadow-xl backdrop-blur">
       <div className="flex items-start justify-between gap-2 border-b border-zinc-800 px-4 py-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-zinc-500">Desafio</p>
@@ -96,7 +100,7 @@ export function ChallengeCard({ problem, onLeave }: { problem: Problem; onLeave:
         </div>
       </div>
 
-      <div className="max-h-96 overflow-y-auto px-4 py-3">
+      <div className="max-h-96 overflow-y-auto px-4 py-3 max-lg:max-h-[30dvh]">
         <p className="text-xs text-zinc-400">{problem.statement}</p>
 
         {/* M4.3: os conceitos que o desafio exercita, cada um levando ao verbete na biblioteca. */}

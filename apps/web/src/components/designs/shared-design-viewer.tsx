@@ -52,11 +52,11 @@ function Viewer({ view }: { view: SharedDesignView }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} nodesDraggable={false} nodesConnectable={false} fitView>
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} nodesDraggable={false} nodesConnectable={false} fitView minZoom={0.2}>
           <Background />
         </ReactFlow>
       </div>
-      <div className="flex items-center gap-2 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
         <label className="text-xs text-zinc-500" htmlFor="shared-rps">
           Requisições/s
         </label>

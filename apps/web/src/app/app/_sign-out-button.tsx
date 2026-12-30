@@ -8,7 +8,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={() => signOut({ callbackUrl: '/' })}
-      className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-zinc-800"
+      className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 lg:px-4 lg:py-2 text-sm font-medium text-zinc-300 transition hover:bg-zinc-800"
     >
       <LogOut className="size-4" aria-hidden />
       Sair

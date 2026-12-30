@@ -34,8 +34,11 @@ Este projeto segue Spec-Driven Development via GitHub Spec Kit
 do anterior ser atingido.
 
 <!-- SPECKIT START -->
-**Plano ativo**: nenhum — pré-lançamento de conta e LGPD concluído ([specs/conta-lgpd/spec.md](specs/conta-lgpd/spec.md),
-2026-11-10): recuperar senha (`/esqueci-senha`, `/redefinir-senha`), reenviar confirmação (faixa no app), baixar
+**Plano ativo**: nenhum — confirmação obrigatória e uso no celular
+([specs/confirmacao-celular/spec.md](specs/confirmacao-celular/spec.md), 2026-12-29): sem email confirmado, `/app`
+mostra só a tela de confirmação; abaixo de `lg` a paleta, a configuração e os menus viram folhas na base da tela
+(`components/ui/mobile-sheet.ts`). Antes disso, pré-lançamento de conta e LGPD concluído ([specs/conta-lgpd/spec.md](specs/conta-lgpd/spec.md),
+2026-11-10): recuperar senha (`/esqueci-senha`, `/redefinir-senha`), reenviar confirmação, baixar
 dados e excluir conta (Progresso), `/privacidade` e `/termos` (responsável: System Design Playground, contato
 sdplaygrounder@gmail.com; emails por SMTP/Gmail via `SMTP_USER`/`SMTP_PASSWORD` — o Resend saiu em 2026-11-15). Antes disso, os 13 itens do relatório de segurança
 ([specs/ajustes-gerais/security-report.md](specs/ajustes-gerais/security-report.md)) foram corrigidos em 2026-11-05

@@ -75,3 +75,14 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Celular (specs/confirmacao-celular, US2). O iOS dá zoom na página ao focar um campo com letra menor que 16px. */
+@media (max-width: 1023px) {
+  input:not([type='range']):not([type='checkbox']), select, textarea { font-size: 16px; }
+}
+
+/* Tela de toque: a bolinha de conexão ganha uma área de toque maior que o desenho. */
+@media (pointer: coarse) {
+  .react-flow .react-flow__handle { width: 14px; height: 14px; }
+  .react-flow .react-flow__handle::after { content: ''; position: absolute; inset: -12px; }
+}
